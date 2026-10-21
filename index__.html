@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lịch rảnh trong tuần</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #EDF0F2;
+    --surface: #FFFFFF;
+    --ink: #14201B;
+    --muted: #56635D;
+    --line: #DCE1E4;
+    --green: #1E8A57;  --on-green: #FFFFFF;
+    --yellow: #F3C556; --on-yellow: #3B2F06;
+    --red: #C73E35;    --on-red: #FFFFFF;
+    --grey: #D8DCDF;   --on-grey: #4A5651;
+    --hw: 52px;
+    --row: 30px;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12171A;
+      --surface: #1B2226;
+      --ink: #E8EEEB;
+      --muted: #9BA8A2;
+      --line: #2A3338;
+      --green: #247F58;  --on-green: #FFFFFF;
+      --yellow: #E1B33F; --on-yellow: #2B2203;
+      --red: #C2453B;    --on-red: #FFFFFF;
+      --grey: #323B40;   --on-grey: #9AA6A1;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12171A;
+    --surface: #1B2226;
+    --ink: #E8EEEB;
+    --muted: #9BA8A2;
+    --line: #2A3338;
+    --green: #247F58;  --on-green: #FFFFFF;
+    --yellow: #E1B33F; --on-yellow: #2B2203;
+    --red: #C2453B;    --on-red: #FFFFFF;
+    --grey: #323B40;   --on-grey: #9AA6A1;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 28px 16px 40px; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(26px, 4.4vw, 38px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .sub { margin: 0 0 20px; color: var(--muted); max-width: 60ch; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 18px; margin-bottom: 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background-color: var(--surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2373807A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 36px 9px 12px;
+    min-width: 260px;
+    max-width: 100%;
+  }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .seg button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  select:focus-visible, .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .legend { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .legend li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sw { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+
+  .note { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .foot { margin: 16px 0 0; font-size: 13px; color: var(--muted); max-width: 70ch; }
+
+  .scroller { overflow-x: auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: var(--hw) repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .row { display: contents; }
+  .corner, .dayh, .hr { background: var(--surface); }
+  .dayh { padding: 10px 2px; text-align: center; font-size: 14px; font-weight: 600; }
+  .ds { display: none; }
+  .hr {
+    height: var(--row);
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell { height: var(--row); position: relative; display: flex; flex-direction: column; background: var(--surface); cursor: default; }
+  .cell i { display: block; flex: 1; }
+  .cell b {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    pointer-events: none;
+  }
+  .cell.active { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; }
+
+  .s-green  { background-color: var(--green); }
+  .s-yellow { background-color: var(--yellow); }
+  .s-grey   { background-color: var(--grey); }
+  .s-red {
+    background-color: var(--red);
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 2px, transparent 2px 8px);
+    background-attachment: fixed;
+  }
+  .t-green  { color: var(--on-green); }
+  .t-yellow { color: var(--on-yellow); }
+  .t-red    { color: var(--on-red); }
+  .t-grey   { color: var(--on-grey); }
+
+  .readout {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    min-height: 3.4em;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 560px) {
+    :root { --hw: 40px; --row: 26px; }
+    .wrap { padding: 20px 12px 32px; }
+    .dl, .cell b { display: none; }
+    .ds { display: inline; }
+    .dayh { font-size: 13px; }
+    .hr { padding-right: 5px; font-size: 11px; }
+    .field, select { width: 100%; min-width: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="controls">
+    <div class="field">
+      <label for="tz" id="tzLabel"></label>
+      <select id="tz"></select>
+    </div>
+    <div class="seg" role="group" aria-label="Ngôn ngữ / Language">
+      <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <ul class="legend" id="legend"></ul>
+  <p class="note" id="tzNote"></p>
+
+  <div class="scroller"><div class="grid" id="grid" role="table"></div></div>
+
+  <p class="readout" id="readout" aria-live="polite"></p>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+(function () {
+  var PARIS = 'Europe/Paris';
+  var STATUS = ['green', 'yellow', 'red', 'grey'];
+
+  var I18N = {
+    vi: {
+      title: 'Lịch rảnh trong tuần',
+      sub: 'Các khung giờ có thể liên hệ hoặc hẹn họp. Lịch lặp lại mỗi tuần.',
+      tzLabel: 'Múi giờ hiển thị',
+      status: {
+        green:  ['Khả năng cao là rảnh', 'Rảnh'],
+        yellow: ['50-50, có thể rảnh', '50-50'],
+        red:    ['Bận, làm việc on-site', 'Bận'],
+        grey:   ['Ngủ, thời gian cá nhân', 'Cá nhân']
+      },
+      daysLong:  ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'],
+      daysShort: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+      hint: 'Rê chuột hoặc chạm vào một ô để xem chi tiết.',
+      device: 'Giờ thiết bị',
+      noteParis: 'Đang hiển thị theo giờ Paris (CET/CEST).',
+      noteSame: function (n, u) { return 'Đang hiển thị theo giờ ' + n + ' (' + u + '), cùng giờ với Paris.'; },
+      noteOther: function (n, u, d) { return 'Đang hiển thị theo giờ ' + n + ' (' + u + '), chênh ' + d + ' giờ so với Paris. Lịch gốc được lập theo giờ Paris.'; },
+      foot: 'Lịch gốc theo giờ Paris (CET, tự chuyển sang giờ mùa hè). Độ chênh múi giờ được tính tại thời điểm hiện tại, nên có thể lệch 1 giờ trong vài tuần mỗi năm khi hai nơi đổi giờ vào những ngày khác nhau.',
+      range: function (day, a, b) { return day + ', ' + a + '–' + b; },
+      decimal: ','
+    },
+    en: {
+      title: 'Weekly availability',
+      sub: 'Time slots for reaching out or booking a meeting. The schedule repeats every week.',
+      tzLabel: 'Display time zone',
+      status: {
+        green:  ['Most likely free', 'Free'],
+        yellow: ['50-50, maybe free', '50-50'],
+        red:    ['Busy, working on-site', 'Busy'],
+        grey:   ['Sleeping, personal time', 'Off']
+      },
+      daysLong:  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      daysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      hint: 'Hover or tap a cell for details.',
+      device: 'Your device',
+      noteParis: 'Showing Paris time (CET/CEST).',
+      noteSame: function (n, u) { return 'Showing ' + n + ' time (' + u + '), same as Paris.'; },
+      noteOther: function (n, u, d) { return 'Showing ' + n + ' time (' + u + '), ' + d + ' hours from Paris. The original schedule is set in Paris time.'; },
+      foot: 'The original schedule is in Paris time (CET, switching to summer time automatically). The offset is calculated for today, so it can be off by 1 hour for a few weeks each year when the two places change clocks on different dates.',
+      range: function (day, a, b) { return day + ', ' + a + '–' + b; },
+      decimal: '.'
+    }
+  };
+
+  var ZONES = [
+    { id: PARIS, vi: 'Paris', en: 'Paris' },
+    { id: 'local' },
+    { id: 'UTC', vi: 'UTC', en: 'UTC' },
+    { id: 'Europe/London', vi: 'London', en: 'London' },
+    { id: 'America/New_York', vi: 'New York', en: 'New York' },
+    { id: 'America/Los_Angeles', vi: 'Los Angeles', en: 'Los Angeles' },
+    { id: 'Asia/Dubai', vi: 'Dubai', en: 'Dubai' },
+    { id: 'Asia/Kolkata', vi: 'Ấn Độ (Mumbai, Delhi)', en: 'India (Mumbai, Delhi)' },
+    { id: 'Asia/Ho_Chi_Minh', vi: 'Việt Nam (Hà Nội, TP.HCM)', en: 'Vietnam (Hanoi, Ho Chi Minh City)' },
+    { id: 'Asia/Singapore', vi: 'Singapore', en: 'Singapore' },
+    { id: 'Asia/Shanghai', vi: 'Trung Quốc (Bắc Kinh, Thượng Hải)', en: 'China (Beijing, Shanghai)' },
+    { id: 'Asia/Tokyo', vi: 'Tokyo', en: 'Tokyo' },
+    { id: 'Australia/Sydney', vi: 'Sydney', en: 'Sydney' }
+  ];
+
+  var deviceTz = 'UTC';
+  try { deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+
+  var lang = 'vi';
+  var tzId = PARIS;
+  try {
+    var sl = localStorage.getItem('availability:lang');
+    if (sl === 'vi' || sl === 'en') lang = sl;
+    var st = localStorage.getItem('availability:tz');
+    if (st) tzId = st;
+  } catch (e) {}
+
+  function realTz(id) { return id === 'local' ? deviceTz : id; }
+
+  function offsetMin(tz, date) {
+    var dtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric'
+    });
+    var p = {};
+    dtf.formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+    var hour = p.hour === '24' ? 0 : +p.hour;
+    var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, hour, +p.minute, +p.second);
+    return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+  }
+
+  var now = new Date();
+  var validZones = ZONES.filter(function (z) {
+    try { offsetMin(realTz(z.id), now); return true; } catch (e) { return false; }
+  });
+  if (!validZones.some(function (z) { return z.id === tzId; })) tzId = PARIS;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function utcLabel(min) {
+    var sign = min < 0 ? '\u2212' : '+';
+    var a = Math.abs(min);
+    var h = Math.floor(a / 60), m = a % 60;
+    return 'UTC' + sign + h + (m ? ':' + pad(m) : '');
+  }
+  function diffLabel(min, t) {
+    var sign = min < 0 ? '\u2212' : '+';
+    var h = Math.abs(min) / 60;
+    var s = (Math.round(h * 100) / 100).toString().replace('.', t.decimal);
+    return sign + s;
+  }
+
+  function parisStatus(day, min) {
+    if (min < 540 || min >= 1260) return 'grey';
+    if (min >= 1080) return 'yellow';
+    if (min >= 780 && min < 840) return 'yellow';
+    return (day === 0 || day === 1 || day === 3) ? 'red' : 'green';
+  }
+
+  function zoneName(z, t) {
+    if (z.id === 'local') return t.device + ': ' + deviceTz.replace(/_/g, ' ');
+    return z[lang];
+  }
+
+  function hm(h, half) { return pad(h) + ':' + (half ? '30' : '00'); }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid'), readout = $('readout');
+  var model = [];
+
+  function build() {
+    var t = I18N[lang];
+    var diff = offsetMin(realTz(tzId), now) - offsetMin(PARIS, now);
+    model = [];
+    for (var d = 0; d < 7; d++) {
+      model[d] = [];
+      for (var h = 0; h < 24; h++) {
+        var pair = [];
+        for (var half = 0; half < 2; half++) {
+          var tot = d * 1440 + h * 60 + half * 30 + 15;
+          var p = (((tot - diff) % 10080) + 10080) % 10080;
+          pair.push(parisStatus(Math.floor(p / 1440), p % 1440));
+        }
+        model[d][h] = pair;
+      }
+    }
+    function key(d, h) { var s = model[d][h]; return s[0] === s[1] ? s[0] : s[0] + '/' + s[1]; }
+
+    var html = '<div class="row" role="row"><div class="corner" role="columnheader"></div>';
+    for (var c = 0; c < 7; c++) {
+      html += '<div class="dayh" role="columnheader"><span class="dl">' + t.daysLong[c] + '</span><span class="ds">' + t.daysShort[c] + '</span></div>';
+    }
+    html += '</div>';
+    for (var r = 0; r < 24; r++) {
+      html += '<div class="row" role="row"><div class="hr" role="rowheader">' + hm(r, 0) + '</div>';
+      for (var dd = 0; dd < 7; dd++) {
+        var s = model[dd][r];
+        var uniform = s[0] === s[1];
+        var inner = uniform
+          ? '<i class="s-' + s[0] + '"></i>'
+          : '<i class="s-' + s[0] + '"></i><i class="s-' + s[1] + '"></i>';
+        var label = '';
+        if (uniform && (r === 0 || key(dd, r - 1) !== key(dd, r))) {
+          label = '<b class="t-' + s[0] + '">' + t.status[s[0]][1] + '</b>';
+        }
+        var aria = text(dd, r);
+        html += '<div class="cell" role="cell" data-d="' + dd + '" data-h="' + r + '" aria-label="' + aria + '">' + inner + label + '</div>';
+      }
+      html += '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function text(d, h) {
+    var t = I18N[lang];
+    var s = model[d][h];
+    var head = t.range(t.daysLong[d], hm(h, 0), h === 23 ? '24:00' : hm(h + 1, 0));
+    if (s[0] === s[1]) return head + ': ' + t.status[s[0]][0];
+    return head + '. ' + hm(h, 0) + '–' + hm(h, 1) + ': ' + t.status[s[0]][0] + '. ' + hm(h, 1) + '–' + (h === 23 ? '24:00' : hm(h + 1, 0)) + ': ' + t.status[s[1]][0] + '.';
+  }
+
+  function renderStatic() {
+    var t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    $('title').textContent = t.title;
+    $('sub').textContent = t.sub;
+    $('tzLabel').textContent = t.tzLabel;
+
+    var sel = $('tz');
+    sel.innerHTML = '';
+    validZones.forEach(function (z) {
+      var o = document.createElement('option');
+      o.value = z.id;
+      o.textContent = zoneName(z, t) + ' (' + utcLabel(offsetMin(realTz(z.id), now)) + ')';
+      if (z.id === tzId) o.selected = true;
+      sel.appendChild(o);
+    });
+
+    var lg = '';
+    STATUS.forEach(function (k) {
+      lg += '<li><span class="sw s-' + k + '"></span>' + t.status[k][0] + '</li>';
+    });
+    $('legend').innerHTML = lg;
+
+    var zone = validZones.filter(function (z) { return z.id === tzId; })[0];
+    var diff = offsetMin(realTz(tzId), now) - offsetMin(PARIS, now);
+    var u = utcLabel(offsetMin(realTz(tzId), now));
+    var nm = zone.id === 'local' ? deviceTz.replace(/_/g, ' ') : zone[lang];
+    var note;
+    if (realTz(tzId) === PARIS) note = t.noteParis;
+    else if (diff === 0) note = t.noteSame(nm, u);
+    else note = t.noteOther(nm, u, diffLabel(diff, t));
+    $('tzNote').textContent = note;
+    $('foot').textContent = t.foot;
+    readout.textContent = t.hint;
+
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+  }
+
+  function renderAll() { renderStatic(); build(); }
+
+  var active = null;
+  function show(cell) {
+    if (!cell) return;
+    if (active) active.classList.remove('active');
+    active = cell;
+    cell.classList.add('active');
+    readout.textContent = text(+cell.getAttribute('data-d'), +cell.getAttribute('data-h'));
+  }
+  grid.addEventListener('mouseover', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (c && c !== active) show(c);
+  });
+  grid.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('.cell') : null;
+    if (c) show(c);
+  });
+
+  $('tz').addEventListener('change', function (e) {
+    tzId = e.target.value;
+    try { localStorage.setItem('availability:tz', tzId); } catch (err) {}
+    active = null;
+    renderAll();
+  });
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.getAttribute('data-lang');
+      try { localStorage.setItem('availability:lang', lang); } catch (err) {}
+      active = null;
+      renderAll();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
