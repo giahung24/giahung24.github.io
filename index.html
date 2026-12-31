@@ -209,6 +209,20 @@
   .edu-date{font-family:'Geist Mono',monospace;font-size:.78rem;color:var(--ink-3);margin-top:4px}
   .edu-note{color:var(--ink-2);font-size:.9rem;margin-top:6px}
 
+  /* ---------- Side projects ---------- */
+  .proj{display:grid;grid-template-columns:7fr 5fr;gap:24px}
+  .proj-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .18s,transform .18s cubic-bezier(.16,1,.3,1)}
+  .proj-card:hover{border-color:var(--ink-3);transform:translateY(-2px)}
+  .proj-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .proj-card img,.proj-card svg{width:100%;display:block;object-fit:cover;object-position:left top}
+  .proj-main{grid-row:span 2}
+  .proj-main img{flex:1;min-height:0;height:auto;object-position:50% 50%}
+  .proj-side img,.proj-side svg{height:150px}
+  .proj-text{padding:22px 24px 24px}
+  .proj-text h3{font-size:1.15rem;font-weight:700;letter-spacing:-0.01em;margin-bottom:6px}
+  .proj-text p{color:var(--ink-2);font-size:.95rem}
+  @media(max-width:900px){.proj{grid-template-columns:1fr}.proj-main img{flex:none}}
+
   /* ---------- Photography ---------- */
   .gallery{columns:3;column-gap:16px}
   .gallery a{display:block;margin-bottom:16px;border-radius:var(--r);overflow:hidden}
@@ -247,6 +261,7 @@
     <div class="nav-links">
       <a href="#experience">Experience</a>
       <a href="#publications">Publications</a>
+      <a href="#projects">Projects</a>
       <a href="#photography">Photography</a>
       <a href="#contact">Contact</a>
     </div>
@@ -389,6 +404,39 @@
         <div class="edu-date">2010 / 2014</div>
         <div class="edu-note">Information systems and databases.</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Side projects</h2>
+    <div class="proj">
+      <a class="proj-card proj-main" href="bordeaux-tram/">
+        <img src="img/projects/bordeaux-tram.jpg" alt="Map of the Bordeaux tram lines with each tram shown as a light" width="1312" height="912" loading="lazy">
+        <div class="proj-text">
+          <h3>Bordeaux, a music box</h3>
+          <p>The Bordeaux tram timetable played as music. Each tram is a light, each line an instrument, and a whole day lasts four minutes. Turn the sound on.</p>
+        </div>
+      </a>
+      <a class="proj-card proj-side" href="mekong-dict/">
+        <img src="img/projects/mekong-dict.jpg" alt="Mekong Dic, a list of Vietnamese words with their French translation" width="900" height="300" loading="lazy">
+        <div class="proj-text">
+          <h3>Mekong Dic</h3>
+          <p>A Vietnamese to French dictionary to search or browse by letter.</p>
+        </div>
+      </a>
+      <a class="proj-card proj-side" href="dashcam-viewer/">
+        <svg viewBox="0 0 450 150" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Illustration: a dashcam video next to its route on a map">
+          <rect width="450" height="150" fill="#dfe6ee"/><path d="M225 0h225v150H225z" fill="#e8ecdf"/><path d="M225 40h225M225 104h225M290 0v150M372 0v150" stroke="#fff" stroke-width="7"/><path d="M0 0h225v78H0z" fill="#9fb8d6"/><path d="M0 78l46-22 40 16 52-26 87 32z" fill="#7a93ad"/><path d="M0 78h225v72H0z" fill="#4b5563"/><path d="M112 78l-92 72h190z" fill="#374151"/><path d="M112 84v10M112 104v14M112 128v22" stroke="#fff" stroke-width="4"/>
+          <path d="M250 134c26-6 22-30 40-30h54c22 0 28-14 28-32 0-22 14-32 58-34" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/><circle cx="356" cy="101" r="8" fill="#1d4ed8" stroke="#fff" stroke-width="3"/>
+          <rect x="14" y="14" width="78" height="26" rx="13" fill="#18181bcc"/><text x="53" y="32" text-anchor="middle" font-family="Geist Mono,monospace" font-size="14" fill="#fff">87 km/h</text>
+        </svg>
+        <div class="proj-text">
+          <h3>Dashcam Viewer</h3>
+          <p>Drop in a dashcam MP4 to watch it next to its route and speed on a map. The video never leaves your computer.</p>
+        </div>
+      </a>
     </div>
   </div>
 </section>
