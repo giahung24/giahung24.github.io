@@ -412,9 +412,22 @@ const marks=[];
 function simNow(){const n=clk();let m=null;for(const x of marks)if(x[0]<=n)m=x;if(m&&playing)shown=min(m[1]+(n-m[0])*speed,sim);return shown}
 setInterval(pump,40);
 let playWord='play'; const say=k=>{playWord=k;$('play').textContent=T_(k)};
-function setPlay(p){playing=p;say(p?'pause':'play');if(p){marks.length=0;rebase(shown)}else if(ac)band.hush(ac.currentTime);if(p&&band)band.wake(ac.currentTime)}
+function setPlay(p){playing=p;say(p?'pause':'play');if(p){marks.length=0;rebase(shown)}else{if(ac)band.hush(ac.currentTime);hushTrack&&hushTrack.pause()}if(p&&band){band.wake(ac.currentTime);hushTrack&&hushTrack.play().catch(()=>{})}}
 function setSpeed(v){speed=v;for(const b of document.querySelectorAll('#speed button'))b.setAttribute('aria-pressed',b.dataset.v==v);if(playing){marks.length=0;rebase(shown)}}
-function audioOn(){if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(A){ac=new A();band=Band(ac,ac.destination);vols.forEach((v,i)=>band.vol(i,v/100));fx=[];rings=[];marks.length=0}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});$('start').hidden=true}
+// iPhone: page sound obeys the silent switch unless the page says it is a player; older ones need a silent track running beside it
+let hushTrack=null;
+function loudSession(){
+  try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
+  if(hushTrack||!(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))))return;
+  const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),s=(o,x)=>{for(let i=0;i<x.length;i++)b[o+i]=x.charCodeAt(i)};
+  s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  hushTrack=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hushTrack.loop=true;hushTrack.setAttribute('playsinline','');hushTrack.play().catch(()=>{hushTrack=null});
+}
+// a call, an alarm or another app can stop the sound: bring it back when the page returns or is touched
+const revive=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(hushTrack&&playing&&hushTrack.paused)hushTrack.play().catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revive()});
+for(const n of ['touchend','pointerup'])addEventListener(n,revive,{passive:true});
+function audioOn(){loudSession();if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(A){ac=new A();band=Band(ac,ac.destination);vols.forEach((v,i)=>band.vol(i,v/100));fx=[];rings=[];marks.length=0}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});$('start').hidden=true}
 
 /* ---------- drawing ---------- */
 const cv=$('map'), g=cv.getContext('2d'), hc=$('hist'), hg=hc.getContext('2d'); let W=0,H=0,K=1,CX=0,CY=0,dpr=1,layer=null,hist=null;
